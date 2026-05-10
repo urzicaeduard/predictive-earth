@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Predictive Earth — 3D Asset Prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0B0D;
+    --surface: #13151A;
+    --surface-2: #1A1D24;
+    --border: #1F2329;
+    --text: #F5F5F0;
+    --muted: #8B8E96;
+    --accent: #FF6B35;
+    --accent-2: #4A9EFF;
+    --success: #3DDC84;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(255, 107, 53, 0.06), transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(74, 158, 255, 0.04), transparent 50%);
+    background-attachment: fixed;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem 6rem; }
+
+  .meta-row {
+    display: flex; gap: 1rem; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+  h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  h1 .accent { color: var(--accent); }
+  h1 .faded { color: var(--muted); opacity: 0.45; }
+  .lede {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 640px;
+    line-height: 1.6;
+    margin-bottom: 4rem;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    min-width: 200px;
+    padding: 1.25rem 1.5rem;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: left;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.02); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(255, 107, 53, 0.04);
+  }
+  .tab .num { color: var(--accent); margin-right: 0.5rem; opacity: 0.8; }
+  .tab.active .num { opacity: 1; }
+  .tab .label { display: block; font-size: 0.95rem; color: inherit; text-transform: none; letter-spacing: -0.01em; font-weight: 500; margin-top: 0.4rem; font-family: 'Inter', sans-serif; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    padding: 2.5rem;
+    display: none;
+    position: relative;
+  }
+  .panel.active { display: block; }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .panel-meta .v { color: var(--text); }
+  .copy-btn {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.6rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .copy-btn.copied {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--bg);
+  }
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--bg);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  pre::-webkit-scrollbar { width: 6px; }
+  pre::-webkit-scrollbar-track { background: var(--surface-2); }
+  pre::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .footnote {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    line-height: 2;
+  }
+  .footnote strong { color: var(--text); font-weight: 500; }
+
+  @media (max-width: 720px) {
+    .container { padding: 2rem 1.25rem 4rem; }
+    .panel { padding: 1.5rem; }
+    .panel-header { flex-direction: column; }
+    .tab { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <div class="meta-row">
+    <span class="pulse"></span>
+    <span>Predictive Earth // 3D ASSET BRIEF // CLASSIFIED</span>
+  </div>
+
+  <h1>
+    Tomorrow,<br />
+    <span class="accent">decoded.</span>
+    <span class="faded">/ asset prompts</span>
+  </h1>
+
+  <p class="lede">
+    A coordinated 3-prompt set for the hero asset of <strong style="color:var(--text);">Predictive Earth</strong>.
+    The asset is not a satellite — it's the planet itself, peeling apart into intelligence layers.
+    Generate Prompt A first, Prompt B second (referencing A), then feed both as start/end frames into a video model for Prompt C.
+  </p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="a" role="tab"><span class="num">A</span>Hero Shot<span class="label">Assembled Earth + Satellites</span></button>
+    <button class="tab" data-tab="b" role="tab"><span class="num">B</span>Deconstructed<span class="label">5-Layer Exploded View</span></button>
+    <button class="tab" data-tab="c" role="tab"><span class="num">C</span>Video Transition<span class="label">Earth peels open, beam fires</span></button>
+  </div>
+
+  <!-- PROMPT A -->
+  <div class="panel active" data-panel="a">
+    <div class="panel-header">
+      <div class="panel-meta">
+        TARGET <span class="v">// Image generator (Higgsfield · Midjourney · GPT Image)</span><br />
+        ASPECT <span class="v">// 16:9</span><br />
+        BACKGROUND <span class="v">// #0A0B0D (deep black, NO white)</span>
+      </div>
+      <button class="copy-btn" data-copy="prompt-a">Copy A</button>
+    </div>
+    <pre id="prompt-a">A cinematic hero shot of a semi-transparent dark planet Earth, photorealistic, suspended in deep void space.
+
+BACKGROUND: Pure deep-black #0A0B0D — no stars in the foreground, only sparse distant pinprick lights at 5% opacity. NO bright NASA-blue, NO cloud cover, NO friendly SaaS gradients.
+
+EARTH: Rendered in matte graphite-black with thin glowing geospatial grid lines (latitude/longitude meridians) in cool desaturated cyan-white at 8% opacity, like a classified intelligence visualization. Continents are visible as slightly darker silhouettes — Eurasia, Africa, Americas, Antarctica. Surface has a subtle topographic shading but no daytime brightness — Earth is in shadow except for a soft rim-light catching the planet's edge from upper-left.
+
+SATELLITES: Approximately 12 small reconnaissance satellites orbit at varying altitudes. Each satellite is detailed: solar panels deployed, gimbal-mounted optical sensors, parabolic antennas, structural ribs. They are matte graphite with signal-orange (#FF6B35) status indicator lights glowing on their bodies.
+
+DATA BEAMS: Thin precision data beams in signal-orange #FF6B35 at 60% opacity travel from each satellite to specific points on the Earth's surface. Beams have a slight inner glow.
+
+ANOMALY ZONES: Several pulsing orange anomaly zones glow on the surface in specific regions (Black Sea coastline, South China Sea / Strait of Hormuz, Brazilian midwest, California Central Valley, Sub-Saharan Africa). Each zone is a soft circular gradient of #FF6B35, 30-50% opacity at the brightest center, fading to transparent at the edge.
+
+HUD OVERLAY: Floating in front of the Earth and slightly off-center, a translucent classified-style HUD overlay. Thin orange hairlines, monospace font readouts (small, illegible at distance — texture only), tabular data fragments, one prominent forecast metric like "+91% conviction" or "T-43 days."
+
+CAMERA: 3/4 view from upper-left, slight downward tilt, Earth fills 70% of frame.
+
+LIGHTING: Minimal. Soft rim light on Earth's day side, subtle ambient fill, satellites catch a hint of orange from their indicator lights.
+
+STYLE: Palantir intelligence-grade. Defense visualization. Military command-center. Cinematic Apple precision. Ultra-sharp 8K downsampled to 4K. Photorealistic, no cartoon, no SaaS pastels.
+
+ASPECT RATIO: 16:9</pre>
+  </div>
+
+  <!-- PROMPT B -->
+  <div class="panel" data-panel="b">
+    <div class="panel-header">
+      <div class="panel-meta">
+        TARGET <span class="v">// Image generator, reference Prompt A output for consistency</span><br />
+        ASPECT <span class="v">// 16:9</span><br />
+        TIP <span class="v">// match exact lighting + camera angle from Prompt A</span>
+      </div>
+      <button class="copy-btn" data-copy="prompt-b">Copy B</button>
+    </div>
+    <pre id="prompt-b">Same Earth and satellites from the reference image, but now exploded into 5 horizontally-stacked translucent layers floating in deep black space — like a classified technical blueprint suspended in 3D.
+
+BACKGROUND: Same deep-black #0A0B0D. Maintain exact lighting direction and intensity from reference image.
+
+LAYER STACK (top to bottom, each separated by ~15% of Earth's diameter):
+
+LAYER 01 — OPTICAL: Visible-spectrum surface texture. Photoreal Earth surface tile rendered in muted graphite tones, geospatial grid still visible.
+
+LAYER 02 — THERMAL: Same continents but rendered as restrained thermal data — deep blue (cool) to amber-orange (hot), low saturation. Heat signatures glow softly over industrial regions, deserts, conflict zones.
+
+LAYER 03 — MOISTURE / VEGETATION: NDVI-style biomass layer with desaturated green-to-brown variation, river systems visible as darker veins, drought zones rendered in faded orange.
+
+LAYER 04 — OPEN-WEB SIGNAL: Abstract translucent layer showing scattered dots, monospace text fragments, and connection nodes — representing scraped public-web sources (port reports, regional news, supply chatter, government releases) floating in a thin orange grid.
+
+LAYER 05 — FORECAST (output): Same continents shape but with predicted anomaly zones glowing in signal-orange #FF6B35 with probability heat density. The brightest, most dramatic layer.
+
+CONNECTIONS: Thin orange precision lines (1px equivalent) connect components vertically between layers — like a technical exploded diagram. Lines have subtle glow.
+
+SATELLITES: 12 satellites still present, but now positioned mid-stack at different layers — each indicating which intelligence layer it senses (some at Layer 01, some at 02, etc.).
+
+CAMERA: Same 3/4 angle as Prompt A. Earth-stack fills 70% of frame, slightly compressed vertically to show all 5 layers.
+
+STYLE: Palantir intelligence-grade technical illustration meets photoreal cinematography. Apple keynote precision. NO labels in image (text overlays added in code). Ultra-sharp, deep blacks, restrained color.
+
+ASPECT RATIO: 16:9</pre>
+  </div>
+
+  <!-- PROMPT C -->
+  <div class="panel" data-panel="c">
+    <div class="panel-header">
+      <div class="panel-meta">
+        TARGET <span class="v">// Video model (Runway · Kling · Higgsfield · Pika)</span><br />
+        UPLOAD <span class="v">// Prompt A output as start frame, Prompt B output as end frame</span><br />
+        DURATION <span class="v">// 5 seconds, 24-30fps min</span>
+      </div>
+      <button class="copy-btn" data-copy="prompt-c">Copy C</button>
+    </div>
+    <pre id="prompt-c">START FRAME: Assembled Earth from Prompt A. Satellites orbiting slowly, anomaly zones pulsing softly, classified HUD overlay readable in the foreground.
+
+END FRAME: Deconstructed Earth from Prompt B. 5 horizontal intelligence layers separated, satellites positioned across the stack, thin orange precision lines connecting layers like a technical diagram.
+
+TRANSITION (5 seconds total):
+
+t=0.0s  — Earth holds for 0.5s with subtle satellite orbital motion. HUD overlay is stable. Anomaly zones pulse once.
+
+t=0.5s  — The 5 layers begin to peel apart vertically in a slow reverent cascade. Top layers (Optical, Thermal) lift upward; bottom layers (Web Signal, Forecast) descend. Movement is heavily eased — slow-in, slow-out, with 80% of the time spent in the slow phase. Each satellite holds its orbital position relative to the layer it senses.
+
+t=2.5s  — Layers reach 50% separation. Thin orange precision lines begin to draw in, connecting components vertically. The lines have a subtle glow that intensifies as they extend.
+
+t=4.0s  — All layers fully separated and held in place. Satellites stabilize. Forecast layer (bottom) glows slightly brighter than the others.
+
+t=4.5s  — The bottom Forecast layer emits a single deliberate beam of signal-orange light (#FF6B35). The beam travels upward through all 5 layers along a clean vertical trajectory, intensifying slightly at each layer it passes through.
+
+t=5.0s  — Beam reaches the top of the stack. Hold final composition for last frame.
+
+STYLE: Photorealistic. Deep-black background throughout. Locked-off camera — NO movement, NO zoom. The only motion is the Earth deconstructing layer by layer + the final orange beam. Cinematic, slow, reverent — Apple keynote meets defense intelligence visualization. ASMR-grade mechanical precision.
+
+ABSOLUTELY NOT: stars twinkling, camera pan/zoom, motion blur on satellites, lens flares, music cues in image, fast cuts, cartoon glow, SaaS-friendly colors.
+
+DURATION: 5 seconds.
+ASPECT RATIO: 16:9.
+FRAME RATE: 24-30fps minimum, 60fps preferred.
+QUALITY: high fidelity, no banding, deep blacks (#0A0B0D pure black, NOT gray).</pre>
+  </div>
+
+  <div class="footnote">
+    WORKFLOW <strong>// Generate A → Generate B (reference A) → Feed A and B as start/end frames into video model for C</strong><br />
+    OUTPUT <strong>// Save final video as site/assets/hero-earth.mp4 (MP4 H.264, ~5MB target)</strong><br />
+    FALLBACK <strong>// If video unavailable, Prompt A still image works as static hero</strong>
+  </div>
+
+</main>
+
+<script>
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.dataset.copy;
+      const text = document.getElementById(targetId).textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const originalText = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.classList.remove('copied');
+        }, 1800);
+      } catch (e) {
+        alert('Copy failed — select text manually');
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '1') document.querySelector('[data-tab="a"]').click();
+    if (e.key === '2') document.querySelector('[data-tab="b"]').click();
+    if (e.key === '3') document.querySelector('[data-tab="c"]').click();
+  });
+</script>
+</body>
+</html>

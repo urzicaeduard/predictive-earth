@@ -1,0 +1,32 @@
+# Secrets
+.env.local
+.env
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Build / deps
+node_modules/
+.next/
+.vercel/
+dist/
+
+# Local
+_codex_bundle.txt
+research/raw/
+
+# Stray downloads (Higgsfield exports etc.)
+hf_*.png
+hf_*.mp4
+hf_*.jpg
+researchrawsatyield.json
+
+# Big intermediate files (keep frames/ — site needs them)
+# (hero-earth.mp4 stays — it's the source artifact)
